@@ -1,0 +1,171 @@
+# DHCP and DNS Configuration
+
+## Project Overview
+
+Focused on implementing centralized Dynamic Host Configuration Protocol (DHCP) and Domain Name System (DNS) services in the Small Office Network using Cisco Packet Tracer.
+
+The DHCP and DNS services were configured on SRV01, allowing network clients across multiple VLANs to automatically receive IP configurations and resolve hostnames.
+
+## 1. Server Network Configuration
+
+Configured SRV01 with a static IP address.
+
+| Setting | Configuration |
+|---|---|
+| Device | SRV01 |
+| IP Address | `192.168.40.10` |
+| Subnet Mask | `255.255.255.0` |
+| Default Gateway | `192.168.40.1` |
+| Preferred DNS | `192.168.40.10` |
+| VLAN | 40 – SERVERS |
+
+## 2. DHCP Service Configuration
+
+Enabled the DHCP service on SRV01 through:
+
+`SRV01 → Services → DHCP`
+
+Created four DHCP pools to provide automatic IP address assignment to network devices.
+
+### DHCP Pool Configuration
+
+| Pool Name | VLAN | Default Gateway | Start IP Address |
+|---|---:|---|---|
+| VLAN10_IT | 10 | `192.168.10.1` | `192.168.10.100` |
+| VLAN20_HR | 20 | `192.168.20.1` | `192.168.20.100` |
+| VLAN30_FINANCE | 30 | `192.168.30.1` | `192.168.30.100` |
+| VLAN40_SERVERS | 40 | `192.168.40.1` | `192.168.40.100` |
+
+Common DHCP settings:
+
+- Subnet Mask: `255.255.255.0`
+- DNS Server: `192.168.40.10`
+- Maximum Number of Users: `100`
+
+Each pool provides addresses from `.100` to `.199` within its respective subnet.
+
+## 3. DHCP Relay Configuration
+
+Configured DHCP relay on router R1 to forward DHCP requests from VLANs 10, 20, and 30 to the centralized DHCP server.
+
+### Router Configuration
+
+```cisco
+enable
+configure terminal
+
+interface fa0/0.10
+ip helper-address 192.168.40.10
+exit
+
+interface fa0/0.20
+ip helper-address 192.168.40.10
+exit
+
+interface fa0/0.30
+ip helper-address 192.168.40.10
+exit
+
+end
+copy running-config startup-config
+```
+
+VLAN 40 does not require DHCP relay because the DHCP server is directly connected to the same subnet.
+
+### Verification
+
+Used the following command:
+
+```cisco
+show running-config
+```
+
+Verified that all three router subinterfaces contained the correct `ip helper-address` configuration.
+
+## 4. Client DHCP Configuration
+
+Changed all six PCs from static IP configuration to DHCP.
+
+| Device | VLAN | Expected DHCP Subnet |
+|---|---:|---|
+| IT-PC01 | 10 | `192.168.10.0/24` |
+| IT-PC02 | 10 | `192.168.10.0/24` |
+| HR-PC01 | 20 | `192.168.20.0/24` |
+| HR-PC02 | 20 | `192.168.20.0/24` |
+| FIN-PC01 | 30 | `192.168.30.0/24` |
+| FIN-PC02 | 30 | `192.168.30.0/24` |
+
+All six PCs successfully received their IP addresses, subnet masks, default gateways, and DNS server configuration through DHCP.
+
+## 5. DNS Configuration
+
+Enabled the DNS service on SRV01 through:
+
+`SRV01 → Services → DNS`
+
+Created the following DNS A record:
+
+| Setting | Value |
+|---|---|
+| Hostname | `srv01.office.local` |
+| Record Type | A Record |
+| IP Address | `192.168.40.10` |
+
+This allows network clients to access the server using its hostname instead of manually entering its IP address.
+
+## 6. Network Testing and Verification
+
+### DHCP Verification
+
+Successfully tested DHCP assignment on IT-PC01 and the remaining five PCs.
+
+All six clients received addresses from their respective VLAN DHCP pools.
+
+### DNS and Server Connectivity Testing
+
+Executed the following command from network clients:
+
+```cmd
+ping srv01.office.local
+```
+
+Expected hostname resolution:
+
+```text
+srv01.office.local → 192.168.40.10
+```
+
+### Test Results
+
+| Test | Result |
+|---|---|
+| IT-PC01 DHCP assignment | Passed |
+| IT-PC02 DHCP assignment | Passed |
+| HR-PC01 DHCP assignment | Passed |
+| HR-PC02 DHCP assignment | Passed |
+| FIN-PC01 DHCP assignment | Passed |
+| FIN-PC02 DHCP assignment | Passed |
+| DNS hostname resolution | Passed |
+| Server connectivity from all PCs | Passed |
+
+All six PCs successfully resolved the server hostname and communicated with SRV01.
+
+## 7. Skills Practiced
+
+- DHCP server configuration
+- DHCP scope and pool management
+- DHCP relay configuration
+- Cisco router subinterface configuration
+- DNS service configuration
+- DNS A record management
+- IP addressing and subnetting
+- Network connectivity testing
+- Basic network troubleshooting
+
+## 8. Project Outcome
+
+Successfully implemented centralized DHCP and DNS services in the small office network.
+
+All six client PCs can automatically obtain their network configurations and resolve the server hostname through the centralized DNS service.
+
+The network now supports four VLANs with inter-VLAN routing, centralized IP address assignment, and hostname resolution.
