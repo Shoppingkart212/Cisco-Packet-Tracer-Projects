@@ -1,0 +1,122 @@
+Network Design and Physical Topology
+
+## Project Overview
+
+**Project:** Small Office Network Infrastructure  
+**Platform:** Cisco Packet Tracer   
+
+## 1. Objective
+
+The objective was to design and build the physical network topology of a small office environment using Cisco Packet Tracer.
+
+The network consists of two interconnected switches, one router, six desktop computers, one server, and one wireless access point.
+
+## 2. Network Devices
+
+| Device | Quantity | Purpose |
+|---|---:|---|
+| Cisco 2811 Router | 1 | Network routing |
+| Cisco 2960-24TT Switch | 2 | Connecting network devices |
+| Desktop PCs | 6 | Department workstations |
+| Server | 1 | Centralized network services |
+| Wireless Access Point | 1 | Wireless network connectivity |
+
+## 3. Network Topology
+
+The network follows a hierarchical arrangement:
+
+- The router connects to the primary switch (SW1).
+- SW1 connects to the secondary switch (SW2).
+- SW1 connects to the IT and HR workstations.
+- SW2 connects to the remaining HR and Finance workstations, server, and wireless access point.
+
+### Device Naming Convention
+
+| Device | Hostname |
+|---|---|
+| Router | R1 |
+| Primary Switch | SW1 |
+| Secondary Switch | SW2 |
+| IT Workstations | IT-PC01, IT-PC02 |
+| HR Workstations | HR-PC01, HR-PC02 |
+| Finance Workstations | FIN-PC01, FIN-PC02 |
+| Server | SRV01 |
+| Access Point | AP01 |
+
+## 4. Physical Connections
+
+The following cable types were used:
+
+| Connection | Cable Type |
+|---|---|
+| Router to Switch | Copper Straight-Through |
+| Switch to Switch | Copper Cross-Over |
+| Switch to PC | Copper Straight-Through |
+| Switch to Server | Copper Straight-Through |
+| Switch to Access Point | Copper Straight-Through |
+
+## 5. Router Configuration
+
+The router's FastEthernet0/0 interface was enabled through the Cisco IOS command-line interface.
+
+Commands executed:
+
+```cisco
+enable
+configure terminal
+interface FastEthernet0/0
+no shutdown
+end
+show ip interface brief
+```
+
+The `no shutdown` command enabled the router interface, allowing the physical connection to SW1 to become active.
+
+No IP addressing or routing configuration was performed during this phase.
+
+## 6. Verification and Testing
+
+The following checks were performed:
+
+- Verified that all network devices were present.
+- Checked physical cable connections.
+- Verified switch-to-switch connectivity.
+- Enabled the router's FastEthernet0/0 interface.
+- Checked link indicators in Cisco Packet Tracer.
+
+**Result:** The physical network topology was successfully established.
+
+## 7. Skills Practiced
+
+- Cisco Packet Tracer navigation
+- Basic network topology design
+- Network device identification
+- Ethernet cable selection
+- Router and switch connectivity
+- Basic Cisco IOS CLI commands
+- Physical network troubleshooting
+
+## 8. Project Outcome
+
+Successfully designed and implemented the physical topology of a small office network.
+
+The network is prepared for the next phase, which will involve IP addressing, VLAN creation, and switch port configuration.
+
+## 9. Next Phase
+
+IP Addressing and VLAN Configuration**
+
+Planned activities:
+
+- Develop an IP addressing scheme.
+- Create VLAN 10 (IT).
+- Create VLAN 20 (HR).
+- Create VLAN 30 (Finance).
+- Create VLAN 40 (Servers).
+- Assign switch ports to their respective VLANs.
+- Configure trunk connections between switches.
+
+---
+
+**Project Status:** Completed  
+**Software:** Cisco Packet Tracer
