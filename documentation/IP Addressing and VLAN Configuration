@@ -1,0 +1,283 @@
+#IP Addressing and VLAN Configuration
+
+## Project Overview
+
+Focused on implementing IP addressing, creating VLANs, configuring trunk links, and enabling inter-VLAN routing for the Small Office Network using Cisco Packet Tracer.
+
+The objective was to logically separate departments into different networks while allowing communication between VLANs through a Cisco router.
+
+## 1. IP Addressing Plan
+
+The network uses four separate `/24` subnets.
+
+| VLAN | Department | Network Address | Default Gateway |
+|---|---|---|---|
+| 10 | IT | 192.168.10.0/24 | 192.168.10.1 |
+| 20 | HR | 192.168.20.0/24 | 192.168.20.1 |
+| 30 | Finance | 192.168.30.0/24 | 192.168.30.1 |
+| 40 | Servers | 192.168.40.0/24 | 192.168.40.1 |
+
+**Subnet Mask:** `255.255.255.0`
+
+### Static IP Assignments
+
+| Device | IP Address | VLAN |
+|---|---|---|
+| IT-PC01 | 192.168.10.10 | 10 |
+| IT-PC02 | 192.168.10.11 | 10 |
+| HR-PC01 | 192.168.20.10 | 20 |
+| HR-PC02 | 192.168.20.11 | 20 |
+| FIN-PC01 | 192.168.30.10 | 30 |
+| FIN-PC02 | 192.168.30.11 | 30 |
+| SRV01 | 192.168.40.10 | 40 |
+
+## 2. VLAN Configuration
+
+Created four VLANs on both Cisco 2960 switches.
+
+| VLAN ID | VLAN Name | Department |
+|---|---|---|
+| 10 | IT | Information Technology |
+| 20 | HR | Human Resources |
+| 30 | FINANCE | Finance |
+| 40 | SERVERS | Server Network |
+
+### VLAN Configuration Commands
+
+```cisco
+enable
+configure terminal
+
+vlan 10
+name IT
+
+vlan 20
+name HR
+
+vlan 30
+name FINANCE
+
+vlan 40
+name SERVERS
+
+end
+```
+
+### Access Port Assignments
+
+**SW1**
+
+| Interface | Connected Device | VLAN |
+|---|---|---|
+| Fa0/2 | IT-PC01 | 10 |
+| Fa0/3 | IT-PC02 | 10 |
+| Fa0/4 | HR-PC01 | 20 |
+
+**SW2**
+
+| Interface | Connected Device | VLAN |
+|---|---|---|
+| Fa0/2 | HR-PC02 | 20 |
+| Fa0/3 | FIN-PC01 | 30 |
+| Fa0/4 | FIN-PC02 | 30 |
+| Fa0/5 | SRV01 | 40 |
+| Fa0/6 | AP01 | 10 |
+
+*Note: Access port assignments reflect the final configuration after troubleshooting.*
+
+## 3. Trunk Configuration
+
+Configured trunk connections to carry traffic from multiple VLANs.
+
+| Switch | Interface | Connection | Mode |
+|---|---|---|---|
+| SW1 | Fa0/1 | R1 Fa0/0 | Trunk |
+| SW1 | Fa0/5 | SW2 Fa0/1 | Trunk |
+| SW2 | Fa0/1 | SW1 Fa0/5 | Trunk |
+
+### Trunk Configuration Commands
+
+```cisco
+enable
+configure terminal
+
+interface fa0/1
+switchport mode trunk
+switchport trunk allowed vlan 10,20,30,40
+no shutdown
+exit
+
+end
+```
+
+The same trunk configuration was applied to the appropriate switch interfaces.
+
+**Verification command:**
+
+```cisco
+show interfaces trunk
+```
+
+Verified that the configured trunk links were operating with IEEE 802.1Q encapsulation and carrying VLANs 10, 20, 30, and 40.
+
+## 4. Router-on-a-Stick Configuration
+
+Configured the Cisco 2811 router to provide inter-VLAN routing through logical subinterfaces on FastEthernet0/0.
+
+### R1 Configuration
+
+```cisco
+enable
+configure terminal
+
+interface fa0/0
+no shutdown
+exit
+
+interface fa0/0.10
+encapsulation dot1Q 10
+ip address 192.168.10.1 255.255.255.0
+exit
+
+interface fa0/0.20
+encapsulation dot1Q 20
+ip address 192.168.20.1 255.255.255.0
+exit
+
+interface fa0/0.30
+encapsulation dot1Q 30
+ip address 192.168.30.1 255.255.255.0
+exit
+
+interface fa0/0.40
+encapsulation dot1Q 40
+ip address 192.168.40.1 255.255.255.0
+exit
+
+end
+copy running-config startup-config
+```
+
+### Router Interface Verification
+
+Used:
+
+```cisco
+show ip interface brief
+```
+
+Verified that the following interfaces were operational:
+
+- FastEthernet0/0.10 – 192.168.10.1
+- FastEthernet0/0.20 – 192.168.20.1
+- FastEthernet0/0.30 – 192.168.30.1
+- FastEthernet0/0.40 – 192.168.40.1
+
+All four subinterfaces reported `up/up`.
+
+## 5. Network Troubleshooting
+
+During configuration, two access port assignment issues were discovered.
+
+### Issue 1 – IT-PC01 VLAN Assignment
+
+**Problem:** IT-PC01 was physically connected to SW1 Fa0/2, but the interface was assigned to VLAN 20.
+
+**Solution:** Changed Fa0/2 to VLAN 10.
+
+```cisco
+interface fa0/2
+switchport mode access
+switchport access vlan 10
+```
+
+### Issue 2 – HR-PC01 VLAN Assignment
+
+**Problem:** HR-PC01 was physically connected to SW1 Fa0/4, but the interface was assigned to VLAN 10.
+
+**Solution:** Changed Fa0/4 to VLAN 20.
+
+```cisco
+interface fa0/4
+switchport mode access
+switchport access vlan 20
+```
+
+### Troubleshooting Commands Used
+
+```cisco
+show vlan brief
+show mac address-table dynamic
+show interfaces fa0/3
+show interfaces trunk
+show ip interface brief
+show running-config
+```
+
+These commands helped identify VLAN membership, MAC address learning, interface status, trunk operation, and router configuration.
+
+## 6. Connectivity Testing
+
+### Default Gateway Testing
+
+Successfully tested connectivity between all six PCs and their respective default gateways.
+
+| Department | Gateway | Result |
+|---|---|---|
+| IT | 192.168.10.1 | Passed |
+| HR | 192.168.20.1 | Passed |
+| Finance | 192.168.30.1 | Passed |
+
+### Inter-VLAN Routing Tests
+
+Performed ping tests from IT-PC01 to devices in other VLANs.
+
+| Source | Destination | Destination IP | Result |
+|---|---|---|---|
+| IT-PC01 | HR-PC01 | 192.168.20.10 | Passed |
+| IT-PC01 | FIN-PC01 | 192.168.30.10 | Passed |
+| IT-PC01 | SRV01 | 192.168.40.10 | Passed |
+
+All three tests returned:
+
+- Packets sent: 4
+- Packets received: 4
+- Packet loss: 0%
+
+### Example Ping Command
+
+```cmd
+ping 192.168.20.10
+```
+
+## 7. Outcome
+
+Successfully implemented and verified the network's IP addressing and VLAN configuration.
+
+The network now supports:
+
+- Four logically separated VLANs.
+- Static IP addressing for all planned end devices.
+- Trunk communication between switches and router.
+- Router-on-a-stick inter-VLAN routing.
+- Successful communication between IT, HR, Finance, and the server network.
+- Basic network troubleshooting and verification.
+
+## 8. Next Phase
+
+**DHCP and DNS Configuration**
+
+Planned activities:
+
+1. Configure DHCP services for automatic IP assignment.
+2. Create DHCP scopes for the department VLANs.
+3. Configure DNS services on SRV01.
+4. Test automatic IP assignment.
+5. Test DNS name resolution.
+6. Verify connectivity after DHCP and DNS implementation.
+
+---
+
+**Project:** Cisco Packet Tracer Small Office Network  
+**Phase:** IP Addressing and VLAN Configuration  
+**Status:** Completed
